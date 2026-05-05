@@ -1,0 +1,83 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // --- User Rules ---
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(request.resource.data);
+      allow update: if isOwner(userId) && isValidUser(request.resource.data) && (
+        // Allow updating niche, followerCount, contentType during onboarding
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['niche', 'followerCount', 'contentType', 'usage', 'plan'])
+      );
+
+      function isValidUser(data) {
+        return data.uid == request.auth.uid &&
+               data.email is string &&
+               data.plan in ['free', 'pro'] &&
+               data.usage.scripts is number &&
+               data.usage.captions is number;
+      }
+
+      // generations subcollection
+      match /generations/{genId} {
+        allow list, get: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidGeneration(request.resource.data);
+        
+        function isValidGeneration(data) {
+          return data.userId == request.auth.uid &&
+                 data.type in ['script', 'idea', 'caption'] &&
+                 data.output is string &&
+                 data.output.size() < 100000; // 100KB limit
+        }
+      }
+
+      // chat subcollection
+      match /chat/{msgId} {
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidMessage(request.resource.data);
+        
+        function isValidMessage(data) {
+          return data.userId == request.auth.uid &&
+                 data.role in ['user', 'model'] &&
+                 data.content is string &&
+                 data.content.size() < 10000;
+        }
+      }
+
+      // reels subcollection
+      match /reels/{reelId} {
+        allow list, get: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidReel(request.resource.data);
+        allow delete: if isOwner(userId);
+        
+        function isValidReel(data) {
+          return data.userId == request.auth.uid &&
+                 data.title is string &&
+                 (data.seoTitle == null || (data.seoTitle is string && data.seoTitle.size() < 200)) &&
+                 data.views is number &&
+                 data.shares is number &&
+                 data.saves is number &&
+                 data.comments is number;
+        }
+      }
+    }
+  }
+}
