@@ -1,25 +1,28 @@
-@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=Manrope:wght@200..800&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Syne", sans-serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Cormorant Garamond", ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
   
-  --color-brand-purple: #6D28D9;
-  --color-brand-orange: #F97316;
-  --color-brand-dark: #0A0A0A;
+  --color-brand-ivory: #FDFBF7;
+  --color-brand-espresso: #2C1810;
+  --color-brand-beige: #E6DFD3;
+  --color-brand-sage: #8A9A86;
+  --color-brand-terracotta: #C46C53;
+  --color-brand-gray: #7A746F;
 }
 
 @layer base {
   body {
-    @apply bg-brand-dark text-gray-100 font-sans;
+    @apply bg-brand-ivory text-brand-espresso font-sans antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-serif;
   }
 }
 
-.glass {
-  @apply bg-white/5 backdrop-blur-xl border border-white/10;
-}
-
-.gradient-text {
-  @apply bg-clip-text text-transparent bg-linear-to-r from-purple-500 to-orange-500;
+html {
+  scroll-behavior: smooth;
 }
